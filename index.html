@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Wedding Album 💍</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Poppins&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --pink1:#fff0f6;
+  --pink2:#fde2e4;
+  --btn:#b83260;
+}
+
+body{
+  margin:0;
+  min-height:100vh;
+  background:linear-gradient(135deg,var(--pink1),var(--pink2));
+  font-family:Poppins;
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+}
+
+.album{
+  width:100%;
+  max-width:380px;
+  padding:16px 10px 30px;
+  text-align:center;
+}
+
+h1{
+  font-family:'Playfair Display';
+  color:var(--btn);
+  margin:10px 0 14px;
+}
+
+/* BOOK */
+.book{
+  width:92vw;
+  max-width:340px;
+  height:75vh;
+  max-height:480px;
+  margin:0 auto 16px;
+  position:relative;
+  perspective:2000px;
+}
+
+/* PAGE */
+.page{
+  position:absolute;
+  width:100%;
+  height:100%;
+  background:#fff;
+  border-radius:20px;
+  overflow:hidden;
+  transform-origin:left;
+  transition:1s;
+  box-shadow:0 12px 30px rgba(0,0,0,.12); /* SOFT SHADOW */
+}
+
+.page img{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  background:#fff;
+}
+
+.page.flipped{
+  transform:rotateY(-180deg);
+}
+
+/* CONTROLS */
+.controls{
+  display:flex;
+  justify-content:center;
+  gap:12px;
+}
+
+button{
+  padding:10px 16px;
+  border:none;
+  border-radius:30px;
+  background:linear-gradient(135deg,#b83260,#e75480);
+  color:white;
+  font-size:15px;
+  box-shadow:0 6px 14px rgba(0,0,0,.2);
+}
+button:active{
+  transform:scale(.95);
+}
+</style>
+</head>
+
+<body>
+<div class="album">
+<h1>Our Wedding Story 💖</h1>
+
+<div class="book" id="book"></div>
+
+<div class="controls">
+  <button onclick="prev()">⬅</button>
+  <button onclick="toggleMusic()">🎵</button>
+  <button onclick="next()">➡</button>
+</div>
+</div>
+
+<audio id="music" loop src="music1.mp3"></audio>
+
+<script>
+const book = document.getElementById("book");
+const music = document.getElementById("music");
+let current = 0;
+
+const TOTAL_PHOTOS = 50;
+
+// LOAD PHOTOS (.jpeg)
+for(let i = 1; i <= TOTAL_PHOTOS; i++){
+  const page = document.createElement("div");
+  page.className = "page";
+  page.style.zIndex = 200 - i;
+  page.innerHTML = `<img src="photos/${i}.jpeg">`;
+  book.appendChild(page);
+}
+
+const pages = document.querySelectorAll(".page");
+
+function next(){
+  if(current < pages.length){
+    pages[current].classList.add("flipped");
+    current++;
+  }
+}
+function prev(){
+  if(current > 0){
+    current--;
+    pages[current].classList.remove("flipped");
+  }
+}
+function toggleMusic(){
+  music.paused ? music.play() : music.pause();
+}
+
+// MOBILE SWIPE
+let startX=0;
+book.addEventListener("touchstart",e=>startX=e.touches[0].clientX);
+book.addEventListener("touchend",e=>{
+  let endX=e.changedTouches[0].clientX;
+  if(startX-endX>50) next();
+  if(endX-startX>50) prev();
+});
+</script>
+</body>
+</html>
